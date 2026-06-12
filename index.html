@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outreach Draft Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Gmail Draft Builder</p>
+      <h1>Create rich personalized drafts in your Gmail account.</h1>
+      <p class="lede">
+        Load a CSV of approved contacts, write your template once, preview the
+        messages locally, and then create real rich Gmail drafts in the
+        connected account.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="sectionHeader">
+        <div>
+          <p class="eyebrow">Gmail</p>
+          <h2>Account connection</h2>
+        </div>
+        <p id="gmailStatus" class="hint">Checking Gmail connection...</p>
+      </div>
+      <div class="actions">
+        <button id="connectGmailButton" type="button">Connect Gmail</button>
+        <button id="disconnectGmailButton" type="button" class="ghost" disabled>Disconnect</button>
+      </div>
+      <p id="gmailConfigHint" class="hint">To enable real Gmail drafts, add <code>google-oauth-client.json</code> in this folder and authorize the app once.</p>
+    </section>
+
+    <section class="panel controls">
+      <div class="field">
+        <label for="csvFile">Contacts CSV</label>
+        <input id="csvFile" type="file" accept=".csv">
+        <p class="hint">Required columns: <code>email</code>. Optional: <code>firstName</code>, <code>company</code>, <code>role</code>, <code>notes</code>.</p>
+      </div>
+
+      <div class="grid">
+        <div class="field">
+          <label for="subjectTemplate">Subject template</label>
+          <input id="subjectTemplate" type="text" value="Application for {{company}} | Adarsh Santoria">
+        </div>
+        <div class="field">
+          <label for="senderName">Your name</label>
+          <input id="senderName" type="text" value="Adarsh Santoria">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="resumeFile">Resume file</label>
+        <input id="resumeFile" type="text" value="AdarshSantoria_Resume.pdf">
+        <p class="hint">Shown as an attachment reminder on each draft. Gmail compose links cannot pre-attach a local file.</p>
+      </div>
+
+      <div class="field">
+        <label for="bodyTemplate">Email template</label>
+        <textarea id="bodyTemplate" rows="14">Hi {{firstName}},
+
+I'm Adarsh Santoria, a Software Engineer at **Nucleus Software**, where I build fintech payment systems handling **26M+ daily transactions** across **150+ banking platforms** using **Java, Quarkus, Kafka, Oracle, Redis, and OpenShift**.
+
+I recently graduated from **IIT Mandi** with a major in Electrical Engineering and a minor in Computer Science. Alongside backend and distributed systems work, I've also built production AI workflows using **OpenAI APIs**, Anthropic, and ElevenLabs, and contributed to open source in **mlpack**.
+
+I'm reaching out to explore opportunities at **{{company}}** where strong execution across **{{role}}**-type work is valued. I've attached my resume for a quick review.
+
+If there is a relevant opening, I'd be glad to speak further.
+
+Best,
+</textarea>
+      </div>
+
+      <div class="field">
+        <label for="signature">Signature</label>
+        <textarea id="signature" rows="6">Adarsh Santoria
+📧 adarshsantoria@gmail.com | 📱 +91 8597849862
+🔗 [LinkedIn](https://www.linkedin.com/in/adarshsantoria) | [Portfolio](https://portfolio-adarshs-projects-b9d503fd.vercel.app/)</textarea>
+      </div>
+
+      <div class="actions">
+        <button id="loadSampleButton" type="button" class="ghost">Load sample contacts</button>
+        <button id="buildButton" type="button">Preview drafts</button>
+        <button id="createDraftsButton" type="button" disabled>Build Gmail drafts</button>
+        <button id="downloadCsvButton" type="button" class="ghost" disabled>Download updated CSV</button>
+      </div>
+      <p class="hint">Use <code>Preview drafts</code> for a local check. Use <code>Build Gmail drafts</code> to create real rich drafts in the connected Gmail account.</p>
+    </section>
+
+    <section class="panel">
+      <div class="sectionHeader">
+        <div>
+          <p class="eyebrow">Tokens</p>
+          <h2>Available placeholders</h2>
+        </div>
+        <p class="hint">Use <code>{{email}}</code>, <code>{{firstName}}</code>, <code>{{company}}</code>, <code>{{role}}</code>, <code>{{notes}}</code>, <code>{{senderName}}</code>, and <code>{{resumeFile}}</code>. You can also use <code>**bold**</code> and <code>[label](https://url)</code> in the body and signature.</p>
+      </div>
+    </section>
+
+    <section class="panel output">
+      <div class="sectionHeader">
+        <div>
+          <p class="eyebrow">Preview</p>
+          <h2>Draft queue</h2>
+        </div>
+        <p id="statusText" class="hint">No contacts loaded yet.</p>
+      </div>
+      <div id="draftList" class="draftList"></div>
+    </section>
+  </main>
+
+  <template id="draftCardTemplate">
+    <article class="draftCard">
+      <div class="draftMeta">
+        <div>
+          <h3 class="draftTitle"></h3>
+          <p class="draftSubtitle"></p>
+        </div>
+        <div class="draftActions">
+          <button type="button" class="copySubjectButton ghost">Copy subject</button>
+          <button type="button" class="copyRichButton ghost">Copy rich body</button>
+          <a class="openLink" target="_blank" rel="noreferrer">Open in Gmail compose</a>
+        </div>
+      </div>
+      <div class="previewBlock">
+        <p class="previewLabel">Subject</p>
+        <pre class="subjectPreview"></pre>
+      </div>
+      <div class="previewBlock">
+        <p class="previewLabel">Body</p>
+        <pre class="bodyPreview"></pre>
+      </div>
+      <div class="previewBlock">
+        <p class="previewLabel">Rich preview</p>
+        <div class="richPreview"></div>
+      </div>
+      <div class="previewBlock">
+        <p class="previewLabel">Attachment reminder</p>
+        <pre class="attachmentPreview"></pre>
+      </div>
+      <div class="previewBlock">
+        <p class="previewLabel">Draft status</p>
+        <pre class="draftStatusPreview"></pre>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
